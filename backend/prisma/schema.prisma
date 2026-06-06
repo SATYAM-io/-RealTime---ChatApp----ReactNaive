@@ -12,21 +12,27 @@ datasource db {
 }
 
 model test {
-  id          String @default(cuid()) @id
+  id          String @id @default(cuid())
   name        String
   description String
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+  id                     String          @id
+  name                   String
+  email                  String
+  emailVerified          Boolean         @default(false)
+  image                  String?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+  sessions               Session[]
+  accounts               Account[]
+
+  
+  friendRequestsSent     FriendRequest[] @relation("FriendRequestSent")
+  friendRequestsReceived FriendRequest[] @relation("FriendRequestReceived")
+  friends                Friend[]        @relation("Friends1")
+  friendsOf              Friend[]        @relation("Friends2")
 
   @@unique([email])
   @@map("user")
@@ -78,4 +84,48 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model FriendRequest {
+  id         String @id @default(cuid())
+  senderId   String
+  receiverId String
+
+  sender   User @relation("FriendRequestSent", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("FriendRequestReceived", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  status FriendRequestStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([senderId, receiverId])
+  @@index([senderId])
+  @@index([receiverId])
+  @@map("friend_request")
+}
+
+model Friend {
+  id String @id @default(cuid())
+
+  user1Id String
+  user2Id String
+
+  user1 User @relation("Friends1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2 User @relation("Friends2", fields: [user2Id], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([user1Id, user2Id])
+  @@index([user1Id])
+  @@index([user2Id])
+  @@map("friend")
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
 }
