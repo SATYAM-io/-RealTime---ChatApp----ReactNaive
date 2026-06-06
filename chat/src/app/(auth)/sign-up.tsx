@@ -18,14 +18,35 @@ import {
   Platform,
   Pressable,
 } from "react-native";
+import { useAuth } from "@/contexts/auth-context";
 
 const SignUpScreen = () => {
+  const { signUp } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [securetext, setSecureText] = useState(true);
+
+  const onSignUp = async () => {
+    try {
+      if (!name || !email || !password) {
+        setError("Please fill in all fields.");
+        return;
+      }
+      setLoading(true);
+      setError(null);
+      const result = await signUp(name, email, password);
+      if (result) {
+        setError(result);
+      }
+    } catch (error) {
+      setError("An error occurred while signing up.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
@@ -210,7 +231,7 @@ const SignUpScreen = () => {
                 marginBottom: 20,
                 opacity: loading ? 0.7 : 1,
               })}
-              onPress={() => {}}
+              onPress={onSignUp}
               disabled={loading}
             >
               {loading ? (

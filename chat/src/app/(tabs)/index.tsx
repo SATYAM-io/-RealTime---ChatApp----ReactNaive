@@ -1,6 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import React from "react";
 import { Link } from "expo-router";
+import { authClient } from "@/utils/auth-client";
+import { signOut } from "better-auth/api";
+import { useAuth } from "@/contexts/auth-context";
 
 const HomeScreen = () => {
   const pinkBackend = async () => {
@@ -9,18 +12,12 @@ const HomeScreen = () => {
     console.log(data);
   };
 
+  const { signOut } = useAuth();
   return (
     <View>
-      <Text>HomeScreen</Text>
-      <Pressable style={styles.btn} onPress={pinkBackend}>
-        <Text style={{ color: "pink" }}>Ping Backend</Text>
+      <Pressable onPress={() => signOut()}>
+        <Text>SIGN OUT</Text>
       </Pressable>
-      <Link href="/(auth)/sign-in">
-        <Text>Go to Sign In</Text>
-      </Link>
-      <Link href="/(auth)/sign-up">
-        <Text>Go to Sign Up</Text>
-      </Link>
     </View>
   );
 };

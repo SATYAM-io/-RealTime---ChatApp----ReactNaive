@@ -11,7 +11,7 @@ export interface AuthUser {
   image?: string | null;
 }
 
-interface AuthContextType {
+export interface AuthContextType {
   user: AuthUser | null;
   token: string | null;
   isLoading: boolean;
@@ -22,20 +22,20 @@ interface AuthContextType {
     password: string,
   ) => Promise<string | null>;
   signOut: () => Promise<void>;
-  getCookie: () => string;
 }
 
-const AuthContext = createContext<AuthContextType>({
+const AuthContext = createContext<AuthContextType | null>({
   user: null,
   token: null,
   isLoading: false,
   signIn: async () => null,
   signUp: async () => null,
   signOut: async () => {},
-  getCookie:()=>""
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+
+  
   const { data, error, isPending } = authClient.useSession();
 
   const isLoading = isPending;
@@ -102,15 +102,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await authClient.signOut();
   };
 
-  const getCookie = ()=>authClient.getCookie() ?? ""
-
   return (
     <AuthContext.Provider
-      value={{ user, token, isLoading, signIn, signUp, signOut,getCookie }}
+      value={{ user, token, isLoading, signIn, signUp, signOut }}
     >
       {children}
     </AuthContext.Provider>
   );
 }
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = (): AuthContextType => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
