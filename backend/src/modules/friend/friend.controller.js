@@ -1,4 +1,4 @@
-import { discoverUsers, getFriendsDetailed, sendFriendRequest } from "./friend.service"
+import { discoverUsers, getFriendsDetailed, sendFriendRequest } from "./friend.service.js"
 
 
 

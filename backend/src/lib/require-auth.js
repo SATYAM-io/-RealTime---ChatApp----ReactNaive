@@ -1,4 +1,4 @@
-import { auth } from "./auth";
+import { auth } from "./auth.js";
 
 export async function requireAuth(req, res, next) {
   try {
@@ -11,7 +11,7 @@ export async function requireAuth(req, res, next) {
     req.user = session?.user;
     req.session = session;
 
-    return next()
+    return next();
   } catch (error) {
     console.log(error);
     return res.status(401).json({ message: "UnAuthorized" });
